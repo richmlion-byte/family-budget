@@ -2,33 +2,105 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Murphy Family Budget</title>
+<title>Family Budget</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Family Budget">
-<meta name="theme-color" content="#14b8a6">
+<meta name="theme-color" content="#7fffd4">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <style>
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#f0fdfa;color:#0f766e;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
-img{width:120px;height:120px;border-radius:27px;box-shadow:0 6px 20px rgba(15,118,110,.2)}
-a{display:inline-block;background:#14b8a6;color:#fff;text-decoration:none;font-weight:700;padding:14px 24px;border-radius:14px}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(135deg,#7fffd4,#14b8a6);color:#053b37;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+img{width:120px;height:120px;border-radius:27px;box-shadow:0 6px 24px rgba(5,59,55,.25)}
+h1{margin:0;font-size:24px}
 p{margin:0;max-width:300px;line-height:1.4}
+a.btn,button.btn{display:none;background:#fff;color:#0f766e;text-decoration:none;font:inherit;font-weight:700;padding:16px 28px;border-radius:14px;border:0;font-size:18px}
 </style>
 </head>
 <body>
 <img src="icon-512.png" alt="">
-<h1 style="margin:0;font-size:24px">Murphy Family Budget</h1>
+<h1>Family Budget</h1>
 <p id="msg">Opening…</p>
-<a id="open" href="https://script.google.com/macros/s/AKfycbz64yArnTVjaIm9MDP8QcfmG1k-Ier6be7I304zVdvBr1mP9CeYi8hasoOT02b4A67RFw/exec">Open the budget</a>
+<a class="btn" id="signin">Sign in with Google</a>
+<button class="btn" id="retry">Try again</button>
+<script id="shim">
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbzhyG_V9o8Ub3H6xmB4VROucVfiQX1JswMtVl3hOcZnxxVf9NfNNgyqdhN4PnCoYcSKpw/exec';
+  var KEY = 'fb-session';
+  var TEXT = {
+    CONNECT_IN_SAFARI: 'Connecting a Gmail takes one visit to the setup page in Safari, signed in as that Gmail.',
+    SEND_FROM_GMAIL: 'Sending from here works only for the Gmail that owns the app. Please send this one from the Gmail app.',
+    OPEN_IN_GMAIL: 'This message is in another family inbox. Please open it in the Gmail app.',
+    NO_ACCESS: 'This Google account does not have access.'
+  };
+  function key() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function call(fn, args) {
+    return fetch(API, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ s: key(), fn: fn, args: args || [] }) })
+      .then(function (r) { return r.json(); })
+      .then(function (o) {
+        if (o && o.ok) return o.result;
+        var code = (o && o.error) || 'Something went wrong';
+        if (code === 'NO_SESSION') {
+          try { localStorage.removeItem(KEY); } catch (e) {}
+          if (!window.__fbShell) location.replace(location.pathname);
+        }
+        var err = new Error(TEXT[code] || code); err.code = code; throw err;
+      });
+  }
+  function runner(ok, fail) {
+    return new Proxy({}, { get: function (_, name) {
+      if (name === 'withSuccessHandler') return function (f) { return runner(f, fail); };
+      if (name === 'withFailureHandler') return function (f) { return runner(ok, f); };
+      return function () {
+        call(name, Array.prototype.slice.call(arguments)).then(function (r) { if (ok) ok(r); }, function (e) { if (fail) fail(e); });
+      };
+    } });
+  }
+  window.__fb = { call: call, key: key, KEY: KEY };
+  window.google = { script: { run: runner(null, null) } };
+})();
+</script>
 <script>
-var app = document.getElementById('open').href;
-if (location.search.indexOf('setup') >= 0) {
-  try { history.replaceState(null, '', location.pathname); } catch (e) {}
-  document.getElementById('msg').textContent = 'To put the logo on your Home Screen: tap Share, then Add to Home Screen, switch "Open as Web App" off, and tap Add.';
-} else {
-  location.replace(app);
-}
+(function () {
+  window.__fbShell = true;
+  var SIGNIN = 'https://script.google.com/macros/s/AKfycbz64yArnTVjaIm9MDP8QcfmG1k-Ier6be7I304zVdvBr1mP9CeYi8hasoOT02b4A67RFw/exec?login=1';
+  var msg = document.getElementById('msg'), signin = document.getElementById('signin'), retry = document.getElementById('retry');
+  signin.href = SIGNIN;
+  retry.onclick = function () { boot(); };
+  function show(text, which) {
+    msg.textContent = text;
+    signin.style.display = which === 'signin' ? 'inline-block' : 'none';
+    retry.style.display = which === 'retry' ? 'inline-block' : 'none';
+  }
+  function boot() {
+    var m = /[#&]s=([0-9a-f]{40,})/.exec(location.hash);
+    if (m) {
+      try { localStorage.setItem(__fb.KEY, m[1]); } catch (e) {}
+      try { history.replaceState(null, '', location.pathname); } catch (e) { location.hash = ''; }
+    }
+    if (!__fb.key()) { show('Private. Family members only.', 'signin'); return; }
+    show('Opening…');
+    __fb.call('appHtml').then(function (html) {
+      var shim = '<script>window.__fbShell=false;' + document.getElementById('shim').textContent + '<\/script>';
+      var head = '<meta name="mobile-web-app-capable" content="yes">' +
+        '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' +
+        '<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">' + shim;
+      html = String(html).replace(/<head>/i, function (h) { return h + head; });
+      document.open(); document.write(html); document.close();
+    }, function (e) {
+      if (e && e.code === 'NO_SESSION') show('Please sign in again.', 'signin');
+      else show('Could not reach the budget. Check your connection.', 'retry');
+    });
+  }
+  window.__fbBoot = boot;
+  boot();
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Murphy Family Budget</title>
+<meta name="apple-mobile-web-app-title" content="Family Budget">
+<meta name="theme-color" content="#14b8a6">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#f0fdfa;color:#0f766e;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+img{width:120px;height:120px;border-radius:27px;box-shadow:0 6px 20px rgba(15,118,110,.2)}
+a{display:inline-block;background:#14b8a6;color:#fff;text-decoration:none;font-weight:700;padding:14px 24px;border-radius:14px}
+p{margin:0;max-width:300px;line-height:1.4}
+</style>
+</head>
+<body>
+<img src="icon-512.png" alt="">
+<h1 style="margin:0;font-size:24px">Murphy Family Budget</h1>
+<p id="msg">Opening…</p>
+<a id="open" href="https://script.google.com/macros/s/AKfycbz64yArnTVjaIm9MDP8QcfmG1k-Ier6be7I304zVdvBr1mP9CeYi8hasoOT02b4A67RFw/exec">Open the budget</a>
+<script>
+var app = document.getElementById('open').href;
+if (location.search.indexOf('setup') >= 0) {
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  document.getElementById('msg').textContent = 'To put the logo on your Home Screen: tap Share, then Add to Home Screen, switch "Open as Web App" off, and tap Add.';
+} else {
+  location.replace(app);
+}
+</script>
+</body>
+</html>
